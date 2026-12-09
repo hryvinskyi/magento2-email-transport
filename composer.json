@@ -1,0 +1,28 @@
+{
+    "name": "hryvinskyi/magento2-email-transport",
+    "description": "Reads the mail Magento sends — addresses, body, attachments — describes why a transport failed, and lets transport plugins leave notes about a mail for each other",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "~8.3.0||~8.4.0||~8.5.0",
+        "magento/framework": ">=103.0.8",
+        "magento/module-email": "*",
+        "magento/module-store": "*",
+        "symfony/mime": "^6.4 || ^7.4"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Hryvinskyi\\EmailTransport\\": ""
+        }
+    }
+}

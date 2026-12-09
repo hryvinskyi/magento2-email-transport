@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\EmailTransport\Api\Data\MailAddressInterface" type="Hryvinskyi\EmailTransport\Model\Data\MailAddress"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\Data\MailBodyInterface" type="Hryvinskyi\EmailTransport\Model\Data\MailBody"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\Data\MailAttachmentInterface"
+                type="Hryvinskyi\EmailTransport\Model\Data\MailAttachment"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\Data\MailSnapshotInterface" type="Hryvinskyi\EmailTransport\Model\Data\MailSnapshot"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\Data\DeliveryNoteInterface" type="Hryvinskyi\EmailTransport\Model\Data\DeliveryNote"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\MessageReaderInterface" type="Hryvinskyi\EmailTransport\Model\SymfonyMessageReader"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\FailureReasonInterface" type="Hryvinskyi\EmailTransport\Model\FailureReason"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\DeliveryNoteFactoryInterface" type="Hryvinskyi\EmailTransport\Model\DeliveryNoteMaker"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\DeliveryNotesInterface" type="Hryvinskyi\EmailTransport\Model\DeliveryNotes"/>
+    <preference for="Hryvinskyi\EmailTransport\Api\DeliveryVerdictInterface" type="Hryvinskyi\EmailTransport\Model\DeliveryVerdict"/>
+
+    <!-- The notes live in a map of their own: a shared map would mix them with any other class asking for one -->
+    <type name="Hryvinskyi\EmailTransport\Model\DeliveryNotes">
+        <arguments>
+            <argument name="notes" xsi:type="object" shared="false">WeakMap</argument>
+        </arguments>
+    </type>
+
+    <!--
+        The note must be written before the store's own "Disable Email Communications" plugin, an around plugin at the
+        default sort order 0 that does not proceed while sending is off: the before half of a plugin sorted after an
+        around plugin runs only inside that around plugin's proceed. Plugins of equal sort order run in module load
+        order, so without an explicit value the note would be written or silently skipped depending on that order.
+        -100 keeps the note inside any plugin sorted at -1000 or lower and ahead of the store's own.
+    -->
+    <type name="Magento\Framework\Mail\TransportInterface">
+        <plugin name="hryvinskyi_email_transport_note_sending_turned_off" type="Hryvinskyi\EmailTransport\Plugin\NoteSendingTurnedOff"
+                sortOrder="-100"/>
+    </type>
+</config>
